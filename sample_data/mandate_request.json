@@ -1,0 +1,9 @@
+{
+  "query": "代办换锁 共租过户",
+  "actor": "agent-li",
+  "at": 15000,
+  "region": "central",
+  "roles": ["specialist"],
+  "limit": 5,
+  "request_id": "mandate-specialist"
+}

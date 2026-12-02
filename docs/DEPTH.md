@@ -29,3 +29,17 @@
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/cellarnote/clause_passages/service.py` | `tests/test_clause_passages.py::TestRetrieval::test_upstream_dictionary_replacement` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。
+
+## 委托穿透（M4 延伸）
+
+换锁/过户检索中，受托专员持有有效委托却常不在 `attributes.owners` 名单。裁决改为“归属或有效委托”并列放行，委托必须同时通过主体、半开窗口、区域与生命周期状态校验；受众排除优先于委托；失效委托静默拦阻，拒因仅对值守/审计角色或 `guard.reason_roles` 声明的调用方显式。
+
+| 规则 | 处理位置 | 测试 |
+| --- | --- | --- |
+| 窗内同区有效受托人不误杀 | `src/cellarnote/tenant_access/audience.py::principal_decision` | `tests/test_tenant_mandate.py::TestMandateAdjudication::test_valid_in_window_same_region_trustee_is_not_killed` |
+| 到期边界左闭右开（`at == end` 失效） | `audience.py::mandate_failure` / `contracts.Window.includes` | `tests/test_tenant_mandate.py::...::test_expired_mandate_is_silently_blocked` |
+| 跨区委托失效、`region=all` 通用 | `audience.py::mandate_failure` | `tests/test_tenant_mandate.py::...::test_cross_region_mandate_is_blocked` |
+| 停办/撤回/未知状态 fail-closed | `audience.py::parse_mandate` | `tests/test_tenant_mandate.py::...::test_withdrawn_and_revoked_mandate_loses_authority`、`test_unknown_lifecycle_status_fails_closed` |
+| 受众排除高于委托 | `audience.py::evaluate` | `tests/test_tenant_mandate.py::...::test_audience_exclusion_overrides_valid_mandate` |
+| 普通专员静默、有权者见拒因 | `tenant_access/service.py::adjudicate`、`flow.py::produce`、`audience.py::reason_viewer` | `tests/test_tenant_mandate.py::TestReasonVisibility` |
+| 委托授权同样贯通引文回切 | `flow.py::Desk.citation` | `tests/test_tenant_mandate.py::TestMandateCitation` |

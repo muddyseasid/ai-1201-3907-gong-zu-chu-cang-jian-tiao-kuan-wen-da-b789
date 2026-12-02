@@ -1,0 +1,117 @@
+{
+  "expected_epoch": 0,
+  "operator": "mandate-desk",
+  "records": [
+    {
+      "key": "mandate-ok",
+      "revision": 1,
+      "title": "共租过户与代办换锁授权条款",
+      "body": "共租过户与代办换锁授权条款。受托专员持窗内同区有效委托，可办理换锁登记与共租过户。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": ["换锁", "过户", "委托"],
+      "facets": {"route": "transfer", "class": "租约"},
+      "starts": 10000,
+      "ends": 20000,
+      "attributes": {
+        "owners": ["lease-office"],
+        "delegations": [
+          {"principal": "agent-li", "window": [10000, 20000], "region": "central"}
+        ]
+      }
+    },
+    {
+      "key": "mandate-expired",
+      "revision": 1,
+      "title": "代办换锁过期委托样例",
+      "body": "代办换锁条款。委托窗口左闭右开，到期后旧授权失效并静默拦阻。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": ["换锁", "委托"],
+      "facets": {"route": "board/near", "class": "租约"},
+      "starts": 10000,
+      "ends": 20000,
+      "attributes": {
+        "owners": ["lease-office"],
+        "delegations": [
+          {"principal": "agent-li", "window": [10000, 15000], "region": "central"}
+        ]
+      }
+    },
+    {
+      "key": "mandate-cross-region",
+      "revision": 1,
+      "title": "跨区委托代办换锁样例",
+      "body": "代办换锁条款。委托区域与检索区域不一致时，跨区委托不得穿透归属校验。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": ["换锁", "委托"],
+      "facets": {"route": "board/near", "class": "租约"},
+      "starts": 10000,
+      "ends": 20000,
+      "attributes": {
+        "owners": ["lease-office"],
+        "delegations": [
+          {"principal": "agent-li", "window": [10000, 20000], "region": "north"}
+        ]
+      }
+    },
+    {
+      "key": "mandate-withdrawn",
+      "revision": 1,
+      "title": "停办撤回委托样例",
+      "body": "代办换锁条款。委托被停办或撤回后，旧授权立即失效并静默拦阻。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": ["换锁", "委托"],
+      "facets": {"route": "board/near", "class": "租约"},
+      "starts": 10000,
+      "ends": 20000,
+      "attributes": {
+        "owners": ["lease-office"],
+        "delegations": [
+          {"principal": "agent-li", "window": [10000, 20000], "region": "central",
+           "status": "withdrawn"}
+        ]
+      }
+    },
+    {
+      "key": "mandate-excluded",
+      "revision": 1,
+      "title": "受众排除高于委托样例",
+      "body": "代办换锁与共租过户条款。命中受众排除名单时，即使持有有效委托也一律拒绝。",
+      "region": "central",
+      "group": "tenancy",
+      "roles": [],
+      "tags": ["换锁", "过户", "委托"],
+      "facets": {"route": "transfer", "class": "租约"},
+      "starts": 10000,
+      "ends": 20000,
+      "attributes": {
+        "audience": "case-file",
+        "owners": ["lease-office"],
+        "delegations": [
+          {"principal": "agent-li", "window": [10000, 20000], "region": "central"}
+        ]
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {"锁芯更换": "换锁"},
+    "selection": {"character_budget": 240, "per_document": 2},
+    "guard": {
+      "reason_roles": ["guard", "audit"],
+      "audiences": [
+        {"code": "case-file", "decision": "include", "region": "all",
+         "window": [0, 9007199254740991]},
+        {"code": "case-file", "decision": "exclude", "roles": ["specialist"]}
+      ]
+    },
+    "signal": {},
+    "operation": {}
+  }
+}

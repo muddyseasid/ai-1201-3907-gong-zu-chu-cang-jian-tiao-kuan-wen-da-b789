@@ -7,7 +7,8 @@ from .model import Candidate, Conflict, Missing, Request, identifier, integer
 from .lease_editions.service import Catalog
 from .clause_passages.service import compile_index, inspect_query
 from .clause_proof.service import distribution, epoch_horizon, validate as signal_rules
-from .tenant_access.service import available, validate as validate_audience
+from .tenant_access.service import available, adjudicate, validate as validate_audience
+from .tenant_access.audience import reason_viewer
 from .tenant_citations.service import choose_with_metrics, validate as validate_panel
 from .answer_history.contracts import RunKey, rolling_funnel
 from .answer_history.service import Receipts
@@ -27,19 +28,32 @@ def coordinates(book):
 
 
 def produce(snapshot, ask, journal):
-    inspection, excluded = available(snapshot,ask)
+    verdict = adjudicate(snapshot, ask)
+    inspection, excluded = verdict.eligible, verdict.denials
     view = replace(snapshot,rows=inspection)
     results, evidence = inspect_query(view,ask)
     window = epoch_horizon(view,ask.at)
     traffic = journal.observations(view.epoch,window['first_observation'],window['before'])
     lane, scorecard, descriptions = distribution(view,ask,results,traffic)
     plan, gates = assess(view,ask,scorecard,lane)
-    reasons = dict(Counter(excluded)+Counter(gates))
+    reasons = Counter(excluded)
+    reasons.update(gates)
+    # 拒因只对有权者显：普通受托专员只看到静默拦阻后的结果；值守/审计角色或
+    # policy.guard.reason_roles 声明的调用方才在回执中看到归属/委托拒因。
+    disclose = reason_viewer(ask, snapshot.policy)
+    access_denials = []
+    if disclose and verdict.blocks:
+        reasons.update(Counter(verdict.blocks.values()))
+        access_denials = [{'key': key, 'reason': reason}
+                          for key, reason in sorted(verdict.blocks.items())]
     output = choose_with_metrics(view,ask,lane,plan)
     output['route'] = lane.lane
     output['observation_window'] = window
-    output.update(digest=view.digest,search=evidence,at=ask.at,filtered=reasons,recalled=len(results),
+    output.update(digest=view.digest,search=evidence,at=ask.at,filtered=dict(sorted(reasons.items())),
+                  recalled=len(results),
                   signals=asdict(descriptions),experiment=lane.experiment,bucket=lane.bucket,route_reason=lane.reason)
+    if disclose:
+        output['access_denials'] = access_denials
     return output
 
 

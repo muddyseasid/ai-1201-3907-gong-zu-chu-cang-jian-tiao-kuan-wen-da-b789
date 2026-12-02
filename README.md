@@ -17,6 +17,19 @@ python3 -m unittest
 
 第二条演示发布迟到修订、隔离坏行和撤回旧条目，输出前后决定、采用的版本和退化原因。演示使用临时目录。若环境已预置 pytest，可再运行 `pytest -q`。日常操作可用 `publish`、`hold`、`rollback`、`outcome` 和 `answer-lease` 子命令，参数接受 JSON 文件或标准输入。
 
+### 委托穿透回放
+
+换锁/过户检索中，持有效委托但不在文档归属名单里的受托专员，凭条文上的 `owners` 或 `delegations`（窗口左闭右开、同区、未停办撤回）放行；过期、跨区、撤回委托静默拦阻，受众排除优先于委托，拒因只对带值守/审计角色（或 `guard.reason_roles` 声明）的调用方显示。
+
+```sh
+export PYTHONPATH=src
+python3 -m cellarnote --state /tmp/cellarnote-mandate publish sample_data/mandate_register.json
+python3 -m cellarnote --state /tmp/cellarnote-mandate answer-lease sample_data/mandate_request.json
+python3 -m cellarnote --state /tmp/cellarnote-mandate answer-lease sample_data/mandate_guard_request.json
+```
+
+专员请求只返回 `mandate-ok` 且 `filtered` 为空；带 `guard` 角色的请求在 `filtered` 与 `access_denials` 中看到过期、跨区、撤回与受众排除四类拒因。规则回归见 `tests/test_tenant_mandate.py` 与 [模块与故障回归](docs/DEPTH.md)。
+
 ## HTTP
 
 ```sh
